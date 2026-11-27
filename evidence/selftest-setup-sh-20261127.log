@@ -1,0 +1,94 @@
+PY=.venv/bin/python (Python 3.12.3)
+TEST_PY=.venv/bin/python (pytest 9.2.0)
+=== 1/4 渲染证据快照 ===
+wrote /home/hatch/workspace/goals/20/hidden_files/bid-optimize-20261127/2556-build/evidence/snapshots/matrix.md
+wrote /home/hatch/workspace/goals/20/hidden_files/bid-optimize-20261127/2556-build/evidence/snapshots/isolation.md
+=== 2/4 自测 pytest ===
+........................................................................ [ 75%]
+.......................                                                  [100%]
+95 passed in 0.12s
+=== 3/4 变异自证 ===
+policy.py sha256 before: de35c690454ac0a4146d9af97668130e23fab651a455609ed41ef8d24bcccab0
+=== PHASE A: 原样全量 pytest ===
+........................................................................ [ 75%]
+.......................                                                  [100%]
+95 passed in 0.20s
+PHASE A exit=0
+=== PHASE B M1: 变异（发布权限放开到全部岗位）跑前台发布用例 ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________ test_permission_case[TC-PUB-FRONT] ______________________
+
+case = Case(case_id='TC-PUB-FRONT', action=<Action.TEMPLATE_PUBLISH: 'template_publish'>, user=User(user_id='u-front', role=<..., expected=False, note='front_desk 执行 template_publish，预期 拒绝', todo=None, template=None, instance=None, object_id=None)
+
+    @pytest.mark.parametrize("case", CASES, ids=[c.case_id for c in CASES])
+    def test_permission_case(case):
+        got = can(
+            case.user,
+            case.action,
+            todo=case.todo,
+            template=case.template,
+            instance=case.instance,
+            object_id=case.object_id,
+        )
+>       assert got is case.expected, f"{case.case_id}：{case.note}，判定得 {got}"
+E       AssertionError: TC-PUB-FRONT：front_desk 执行 template_publish，预期 拒绝，判定得 True
+E       assert True is False
+E        +  where False = Case(case_id='TC-PUB-FRONT', action=<Action.TEMPLATE_PUBLISH: 'template_publish'>, user=User(user_id='u-front', role=<..., expected=False, note='front_desk 执行 template_publish，预期 拒绝', todo=None, template=None, instance=None, object_id=None).expected
+
+tests/test_ac1_permission_cases.py:27: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ac1_permission_cases.py::test_permission_case[TC-PUB-FRONT]
+1 failed in 0.06s
+变异相 exit=1
+变异相确认：目标测试因目标断言变红（TC-PUB-FRONT）
+=== PHASE B M2: 变异（跨会所隔离过滤禁用）跑会所 A 主管隔离用例 ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_supervisor_a_cannot_see_site_b_instances _________________
+
+    def test_supervisor_a_cannot_see_site_b_instances():
+        sup_a = User(user_id="u-sup-a", role=Role.OPS_SUPERVISOR, site_id=SITE_A)
+        seen = [i.instance_id for i in list_visible_instances(sup_a, INSTANCES)]
+>       assert seen == ["inst-a1", "inst-a2"]
+E       AssertionError: assert ['inst-a1', '...2', 'inst-b1'] == ['inst-a1', 'inst-a2']
+E         
+E         Left contains one more item: 'inst-b1'
+E         Use -v to get more diff
+
+tests/test_ac3_isolation.py:26: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ac3_isolation.py::test_supervisor_a_cannot_see_site_b_instances
+1 failed in 0.06s
+变异相 exit=1
+变异相确认：目标测试因目标断言变红（test_supervisor_a_cannot_see_site_b_instances）
+=== PHASE C: 原样全量 pytest 再跑一遍 ===
+........................................................................ [ 75%]
+.......................                                                  [100%]
+95 passed in 0.12s
+PHASE C exit=0
+policy.py sha256 after: de35c690454ac0a4146d9af97668130e23fab651a455609ed41ef8d24bcccab0
+MUTATION CHECK: PASS
+=== 4/4 核对 MANIFEST ===
+ACCEPTANCE-EVIDENCE.md: OK
+README.md: OK
+conftest.py: OK
+evidence/mutation-20261127.log: OK
+evidence/pytest-20261127.log: OK
+evidence/snapshots/isolation.md: OK
+evidence/snapshots/matrix.md: OK
+requirements.txt: OK
+scripts/make_manifest.py: OK
+scripts/mutation_check.py: OK
+setup.sh: OK
+src/sop_permissions/__init__.py: OK
+src/sop_permissions/cases.py: OK
+src/sop_permissions/matrix.py: OK
+src/sop_permissions/model.py: OK
+src/sop_permissions/policy.py: OK
+src/sop_permissions/render.py: OK
+tests/test_ac1_permission_cases.py: OK
+tests/test_ac2_matrix.py: OK
+tests/test_ac3_isolation.py: OK
+tests/test_rules_edge.py: OK
+SELFTEST: PASS
